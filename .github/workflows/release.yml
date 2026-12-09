@@ -1,4 +1,4 @@
-# Builds NetUnblock on GitHub's servers and publishes NetUnblock-Setup.exe and NetUnblock.zip as a release.
+# Builds NetUnblock on GitHub's servers and publishes NetUnblock-Setup.exe as a release.
 # Release notes come from .github/release-notes/<tag>.md.
 #
 # Run it by pushing a tag like v1.4.0, or from the Actions tab (Run workflow).
@@ -102,6 +102,4 @@ jobs:
           make_latest: true
           name: NetUnblock ${{ steps.ver.outputs.version }}
           body_path: .github/release-notes/${{ github.ref_name }}.md
-          files: |
-            NetUnblock.zip
-            dist/NetUnblock-Setup.exe
+          files: dist/NetUnblock-Setup.exe

@@ -5,11 +5,11 @@ A one-click Windows app for getting past **DPI website blocking** on networks th
 <p align="center">
   <a href="https://github.com/violet-non-rendered-object/NetUnblock/releases/latest/download/NetUnblock-Setup.exe"><img src="https://img.shields.io/badge/Download%20for%20Windows-NetUnblock--Setup.exe-2ea44f?style=for-the-badge&logo=windows&logoColor=white" alt="Download NetUnblock for Windows"></a>
   <br>
-  <sub>Windows 10 / 11 (64-bit) &middot; <a href="https://github.com/violet-non-rendered-object/NetUnblock/releases/latest/download/NetUnblock.zip">Portable zip</a> &middot; <a href="https://github.com/violet-non-rendered-object/NetUnblock/releases">All releases</a></sub>
+  <sub>Windows 10 / 11 (64-bit) &middot; <a href="https://github.com/violet-non-rendered-object/NetUnblock/releases">All releases</a></sub>
 </p>
 
 ## How to use
-1. Download **NetUnblock-Setup.exe** and run it (click **Yes** on the admin prompt). It installs NetUnblock, adds Start menu and optional desktop shortcuts, and keeps your settings when updating. Prefer no installer? Extract **NetUnblock.zip** to a permanent folder such as `C:\NetUnblock` and run **NetUnblock.exe**.
+1. Download **NetUnblock-Setup.exe** and run it (click **Yes** on the admin prompt). It installs NetUnblock, adds Start menu and optional desktop shortcuts, and keeps your settings when updating.
 2. Keep the default **Mode 5 · Fixed TTL** and switch NetUnblock **on** with the big switch of your theme.
 3. Open a blocked site. If it still doesn't load, click the mode and pick another one from the list (start with Mode 1).
 4. Turn on the extras you need:
@@ -46,7 +46,6 @@ Mode 5 is the general setting for games. Keep **Mode 5** on, switch NetUnblock o
 
 ### Troubleshooting
 - **"Windows protected your PC"**: the app isn't code-signed. Click *More info > Run anyway*. If Smart App Control blocks it, it has to be turned off in Windows Security > App & browser control.
-- **Auto-start stopped working after moving the folder** (zip version): turn *Start with Windows* off and on again from the new folder.
 - **Nothing opens at all**: try each Mode; some networks only allow one of them.
 
 ## What it changes on your PC
@@ -55,8 +54,7 @@ Mode 5 is the general setting for games. Keep **Mode 5** on, switch NetUnblock o
 - With **Discord fix** or **Valorant fix** ticked, sets your network adapter's DNS to a small DNS server built into the app (127.0.0.1). **Exit** puts your normal DNS back.
 
 ## Uninstall
-Installed with the setup: **Settings > Apps > NetUnblock > Uninstall**. It turns NetUnblock off and undoes everything it changed.
-Zip version: turn off *Start with Windows*, *Discord fix* and *Valorant fix*, switch NetUnblock off, **Exit** from the tray icon and delete the folder.
+**Settings > Apps > NetUnblock > Uninstall**. It turns NetUnblock off and undoes everything it changed.
 
 ## Privacy policy
 This program will not transfer any information to other networked systems unless specifically requested by the user or the person installing or operating it.
