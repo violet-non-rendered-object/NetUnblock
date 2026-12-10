@@ -22,8 +22,8 @@ using Microsoft.Win32;
 [assembly: AssemblyCompany("NetUnblock")]
 [assembly: AssemblyDescription("NetUnblock Setup")]
 [assembly: AssemblyCopyright("Copyright (c) 2026 violet-non-rendered-object. MIT License.")]
-[assembly: AssemblyVersion("1.5.0.0")]
-[assembly: AssemblyFileVersion("1.5.0.0")]
+[assembly: AssemblyVersion("1.5.1.0")]
+[assembly: AssemblyFileVersion("1.5.1.0")]
 
 namespace NetUnblockSetup
 {
@@ -43,8 +43,11 @@ namespace NetUnblockSetup
                     string self = Application.ExecutablePath;
                     string tmp = Path.Combine(Path.GetTempPath(), "NetUnblock-Uninstall-" + Guid.NewGuid().ToString("N").Substring(0, 8) + ".exe");
                     File.Copy(self, tmp, true);
-                    Process.Start(new ProcessStartInfo(tmp, "--uninstall --from-temp --dir \"" + Path.GetDirectoryName(self) + "\"" + (quiet ? " /quiet" : ""))
+                    var child = Process.Start(new ProcessStartInfo(tmp, "--uninstall --from-temp --dir \"" + Path.GetDirectoryName(self) + "\"" + (quiet ? " /quiet" : ""))
                     { UseShellExecute = false });
+                    // Let the copy put its dialog in front; otherwise it opens behind other windows
+                    // and the uninstall looks like it did nothing.
+                    try { Core.AllowSetForegroundWindow(child.Id); } catch { }
                     return 0;
                 }
                 int i = Array.IndexOf(args, "--dir");
@@ -69,7 +72,7 @@ namespace NetUnblockSetup
     // ------------------------------------------------------------------ shared helpers
     static class Core
     {
-        public const string Version = "1.5.0";
+        public const string Version = "1.5.1";
         public const string ServiceName = "NetUnblock";
         public const string UninstallKey = @"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\NetUnblock";
         public const string HostsBegin = "# NetUnblock-Discord BEGIN";
@@ -285,6 +288,18 @@ namespace NetUnblockSetup
 
         [DllImport("kernel32.dll", CharSet = CharSet.Unicode)]
         public static extern bool MoveFileEx(string from, string to, int flags);
+        [DllImport("user32.dll")] public static extern bool AllowSetForegroundWindow(int pid);
+
+        // Message box that always opens in front of other windows.
+        public static DialogResult Ask(string text, string title, MessageBoxButtons b, MessageBoxIcon i)
+        {
+            using (var owner = new Form { TopMost = true, ShowInTaskbar = false, FormBorderStyle = FormBorderStyle.None,
+                                          StartPosition = FormStartPosition.Manual, Location = new Point(-32000, -32000), Size = new Size(1, 1) })
+            {
+                owner.Show(); owner.Activate();
+                return MessageBox.Show(owner, text, title, b, i);
+            }
+        }
         public const int MOVEFILE_REPLACE_EXISTING = 1, MOVEFILE_DELAY_UNTIL_REBOOT = 4;
 
         public static void DeleteSelfLater()
@@ -427,7 +442,7 @@ namespace NetUnblockSetup
     {
         public static int Run(string dir, bool quiet)
         {
-            if (!quiet && MessageBox.Show(
+            if (!quiet && Core.Ask(
                     "Remove NetUnblock from this PC?\n\nThis turns it off and undoes everything it changed (auto-start, network DNS, Discord fix).",
                     "Uninstall NetUnblock", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
                 return 1;
@@ -449,7 +464,7 @@ namespace NetUnblockSetup
                 later = !DeleteAppFiles(dir);
 
             if (!quiet)
-                MessageBox.Show(later ? "NetUnblock has been removed. A few files will be deleted after you restart the PC."
+                Core.Ask(later ? "NetUnblock has been removed. A few files will be deleted after you restart the PC."
                                       : "NetUnblock has been removed.",
                     "Uninstall NetUnblock", MessageBoxButtons.OK, MessageBoxIcon.Information);
             return 0;

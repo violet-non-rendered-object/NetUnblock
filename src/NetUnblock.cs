@@ -19,8 +19,8 @@ using System.Windows.Forms;
 [assembly: System.Reflection.AssemblyCompany("NetUnblock")]
 [assembly: System.Reflection.AssemblyCopyright("Copyright (c) NetUnblock contributors, MIT License")]
 [assembly: System.Reflection.AssemblyDescription("One-click DPI bypass for Windows")]
-[assembly: System.Reflection.AssemblyVersion("1.5.0.0")]
-[assembly: System.Reflection.AssemblyFileVersion("1.5.0.0")]
+[assembly: System.Reflection.AssemblyVersion("1.5.1.0")]
+[assembly: System.Reflection.AssemblyFileVersion("1.5.1.0")]
 
 namespace NetUnblock
 {
@@ -28,7 +28,22 @@ namespace NetUnblock
     {
         public string Name;
         public string Args;
-        public Mode(string name, string args) { Name = name; Args = args; }
+        public Mode(string name, string args) { Name = name; Args = args + GamePorts; }
+
+        // This network reads the server name on every TCP port, not just 443. Games talk to their
+        // servers on other ports too (Riot: chat, match and store; Elden Ring Nightreign: 10901; Steam: 27015-27040), so treat those
+        // ports the same way. The payload limit is turned off because with it the packet filter only
+        // has room for about 14 extra ports (WinDivert "Filter expression too long"); without it, 40.
+        public static readonly string GamePorts = BuildPorts();
+        static string BuildPorts()
+        {
+            var ports = new System.Collections.Generic.List<int> { 2099, 5222, 5223, 8088, 10901 };
+            for (int p = 8393; p <= 8400; p++) ports.Add(p);
+            for (int p = 27015; p <= 27040; p++) ports.Add(p);
+            var sb = new StringBuilder(" --max-payload 0");
+            foreach (int p in ports) sb.Append(" --port ").Append(p);
+            return sb.ToString();
+        }
         public override string ToString() { return Name; }
     }
 
@@ -46,13 +61,13 @@ namespace NetUnblock
         };
 
         static readonly Mode[] Modes = {
-            new Mode("Mode 1 · Fragment", "-5 -e1 --native-frag --reverse-frag --port 5223"),
-            new Mode("Mode 2 · SNI split", "-9 --frag-by-sni --port 5223"),
-            new Mode("Mode 3 · Fake packets", "-9 --fake-gen=5 --fake-from-hex=160301 --port 5223"),
-            new Mode("Mode 4 · Basic", "-9 --port 5223"),
+            new Mode("Mode 1 · Fragment", "-5 -e1 --native-frag --reverse-frag"),
+            new Mode("Mode 2 · SNI split", "-9 --frag-by-sni"),
+            new Mode("Mode 3 · Fake packets", "-9 --fake-gen=5 --fake-from-hex=160301"),
+            new Mode("Mode 4 · Basic", "-9"),
             // Same as Mode 1 but decoy packets use a fixed TTL. Some filters (Riot Vanguard, HoYoverse
             // launcher and logins) ignore Mode 1 and only let this through. Default for new installs.
-            new Mode("Mode 5 · Fixed TTL (recommended)", "-5 --set-ttl 4 -e1 --native-frag --reverse-frag --port 5223"),
+            new Mode("Mode 5 · Fixed TTL (recommended)", "-5 --set-ttl 4 -e1 --native-frag --reverse-frag"),
         };
 
         const int DefaultMode = 4;   // Mode 5 (index kept stable: settings store the index)
@@ -352,7 +367,7 @@ namespace NetUnblock
             if (loading) return;
             settings["mode"] = modeBox.SelectedIndex.ToString();
             SaveSettings();
-            Log("Mode: " + Current.Args);
+            Log("Mode: " + Current.Args.Replace(Mode.GamePorts, " + game ports"));
             if (ServiceExists()) { SetAutostart(false); SetAutostart(true); }
             else if (proc != null && !proc.HasExited) { StopManual(); StartManual(); }
         }
@@ -523,7 +538,7 @@ namespace NetUnblock
                 proc = Process.Start(psi);
                 Thread.Sleep(800);
                 if (proc.HasExited) Log("Bypass engine exited (code " + proc.ExitCode + "). Run as administrator?");
-                else Log("Started: " + Current.Args);
+                else Log("Started: " + Current.Args.Replace(Mode.GamePorts, " + game ports"));
             }
             catch (Exception ex) { Log("Start failed: " + ex.Message); }
             RefreshUi();
