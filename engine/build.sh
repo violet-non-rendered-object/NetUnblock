@@ -33,6 +33,14 @@ windres -I"$HERE" -DNU_VER_COMMA="$A,$B,${C:-0},0" -DNU_VER_STR="\\\"$A.$B.${C:-
 gcc -O2 -Wno-pointer-to-int-cast -Wno-int-to-pointer-cast -I"$W/include" -I"$W/dll" \
     -c "$HERE/nu_windivert.c" -o "$WORK/windivert.o"
 
+# Recognize every TLS ClientHello record version (16 03 00..03), not only 3.1 and 3.3: older game
+# clients (EA Blaze games) use 3.0/3.2. Same change engine/patch_engine.ps1 makes to the official binary.
+grep -qF 'memcmp(packet_data, "\x16\x03\x01", 3)' "$G/goodbyedpi.c"
+sed -i 's/memcmp(packet_data, "\\x16\\x03\\x01", 3)/memcmp(packet_data, "\\x16\\x03", 2)/' "$G/goodbyedpi.c"
+# Plain HTTP on extra ports: only send TLS ClientHellos down the HTTPS branch, so other packets
+# reach the HTTP branch (-w) the way they do on port 80 (EA's ping check on port 3658 is plain HTTP).
+grep -qF 'ppTcpHdr->DstPort != htons(80) &&' "$G/goodbyedpi.c"
+sed -i 's/ppTcpHdr->DstPort != htons(80) \&\&/ppTcpHdr->DstPort != htons(80) \&\& (packet_dataLen < 2 || (packet_data[0] == 0x16 \&\& packet_data[1] == 0x03)) \&\&/' "$G/goodbyedpi.c"
 SRCS=("$G"/*.c "$G"/utils/*.c)
 gcc -std=c99 -O2 -D_FORTIFY_SOURCE=2 -fstack-protector-strong -DWINDIVERTEXPORT=extern \
     -I"$W/include" "${SRCS[@]}" "$WORK/windivert.o" "$WORK/nu-engine-rc.o" \

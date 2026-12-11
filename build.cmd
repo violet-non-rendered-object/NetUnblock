@@ -1,7 +1,7 @@
 @echo off
 setlocal
 cd /d "%~dp0"
-if not defined VERSION set VERSION=1.5.1
+if not defined VERSION set VERSION=1.5.2
 set GDPI_VER=0.2.3rc3
 set GDPI_ZIP=goodbyedpi-0.2.3rc3-2
 set SYS=%WINDIR%\System32
@@ -58,6 +58,7 @@ if defined NU_ENGINE_DIR (
   copy /y "%NU_ENGINE_DIR%\licenses\*" %DIST%\NetUnblock\licenses\ >nul || goto :err
 ) else (
   copy /y vendor\%GDPI_ZIP%\x86_64\goodbyedpi.exe %DIST%\NetUnblock\bin\nu-engine.exe >nul || goto :err
+  "%WINDIR%\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -ExecutionPolicy Bypass -File engine\patch_engine.ps1 -Exe %DIST%\NetUnblock\bin\nu-engine.exe || goto :err
   copy /y vendor\%GDPI_ZIP%\x86_64\WinDivert.dll %DIST%\NetUnblock\bin\ >nul || goto :err
   copy /y vendor\%GDPI_ZIP%\x86_64\WinDivert64.sys %DIST%\NetUnblock\bin\ >nul || goto :err
   copy /y vendor\%GDPI_ZIP%\licenses\* %DIST%\NetUnblock\licenses\ >nul

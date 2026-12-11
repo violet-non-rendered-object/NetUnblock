@@ -22,8 +22,8 @@ using Microsoft.Win32;
 [assembly: AssemblyCompany("NetUnblock")]
 [assembly: AssemblyDescription("NetUnblock Setup")]
 [assembly: AssemblyCopyright("Copyright (c) 2026 violet-non-rendered-object. MIT License.")]
-[assembly: AssemblyVersion("1.5.1.0")]
-[assembly: AssemblyFileVersion("1.5.1.0")]
+[assembly: AssemblyVersion("1.5.2.0")]
+[assembly: AssemblyFileVersion("1.5.2.0")]
 
 namespace NetUnblockSetup
 {
@@ -72,7 +72,7 @@ namespace NetUnblockSetup
     // ------------------------------------------------------------------ shared helpers
     static class Core
     {
-        public const string Version = "1.5.1";
+        public const string Version = "1.5.2";
         public const string ServiceName = "NetUnblock";
         public const string UninstallKey = @"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\NetUnblock";
         public const string HostsBegin = "# NetUnblock-Discord BEGIN";

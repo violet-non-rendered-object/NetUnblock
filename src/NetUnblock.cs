@@ -19,8 +19,8 @@ using System.Windows.Forms;
 [assembly: System.Reflection.AssemblyCompany("NetUnblock")]
 [assembly: System.Reflection.AssemblyCopyright("Copyright (c) NetUnblock contributors, MIT License")]
 [assembly: System.Reflection.AssemblyDescription("One-click DPI bypass for Windows")]
-[assembly: System.Reflection.AssemblyVersion("1.5.1.0")]
-[assembly: System.Reflection.AssemblyFileVersion("1.5.1.0")]
+[assembly: System.Reflection.AssemblyVersion("1.5.2.0")]
+[assembly: System.Reflection.AssemblyFileVersion("1.5.2.0")]
 
 namespace NetUnblock
 {
@@ -31,16 +31,17 @@ namespace NetUnblock
         public Mode(string name, string args) { Name = name; Args = args + GamePorts; }
 
         // This network reads the server name on every TCP port, not just 443. Games talk to their
-        // servers on other ports too (Riot: chat, match and store; Elden Ring Nightreign: 10901; Steam: 27015-27040), so treat those
+        // servers on other ports too (Riot: chat, match and store; Elden Ring Nightreign: 10901; EA online games: 42127, 42230, 10025, 3658; EA friends and overlay: 8095, 9000; Steam: 27015-27030), so treat those
         // ports the same way. The payload limit is turned off because with it the packet filter only
         // has room for about 14 extra ports (WinDivert "Filter expression too long"); without it, 40.
         public static readonly string GamePorts = BuildPorts();
         static string BuildPorts()
         {
-            var ports = new System.Collections.Generic.List<int> { 2099, 5222, 5223, 8088, 10901 };
+            var ports = new System.Collections.Generic.List<int> { 2099, 5222, 5223, 8088, 10901, 42127, 42230, 10025, 3658, 8095, 9000 };
             for (int p = 8393; p <= 8400; p++) ports.Add(p);
-            for (int p = 27015; p <= 27040; p++) ports.Add(p);
-            var sb = new StringBuilder(" --max-payload 0");
+            for (int p = 27015; p <= 27030; p++) ports.Add(p);
+            // -w: also handle plain HTTP on these ports (EA's ping check on 3658); needs engine patch 2.
+            var sb = new StringBuilder(" --max-payload 0 -w");
             foreach (int p in ports) sb.Append(" --port ").Append(p);
             return sb.ToString();
         }
