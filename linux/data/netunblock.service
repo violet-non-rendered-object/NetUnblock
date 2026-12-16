@@ -1,0 +1,20 @@
+[Unit]
+Description=NetUnblock (DPI bypass engine)
+Documentation=file:///opt/netunblock/README.md
+After=network.target systemd-resolved.service
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 -I /opt/netunblock/bin/netunblockd
+# whatever happens to the service, take the packet rules and the DNS routing away with it
+ExecStopPost=/usr/bin/python3 -I /opt/netunblock/bin/netunblockd --cleanup
+Restart=on-failure
+RestartSec=2
+RuntimeDirectory=netunblock
+StateDirectory=netunblock
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectHome=yes
+
+[Install]
+WantedBy=multi-user.target

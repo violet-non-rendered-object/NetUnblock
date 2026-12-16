@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+engine/out/
+ui/index.html
+data/donate.txt
+data/upi_qr.png
+.pytest_cache/

@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=NetUnblock
+GenericName=DPI bypass
+Comment=Open blocked games, apps and sites. No VPN, no lag.
+Exec=/opt/netunblock/bin/netunblock
+Icon=netunblock
+Terminal=false
+Categories=Network;
+Keywords=unblock;dpi;discord;steam;games;
+StartupNotify=true
